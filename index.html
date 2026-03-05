@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Calorie Showdown</title>
+</head>
+<body>
+<h2>Calorie Showdown 🍔</h2>
+<p>Two foods. One winner. Which one packs more calories? Careful, some of these will surprise you.</p>
+<p><mark>Round <span id="qnum">1</span> of 10</mark> &nbsp;&nbsp; Points: <span id="score">0</span></p>
+<hr>
+<p id="food-a-name"><strong>Option A —</strong> </p>
+<p id="food-b-name"><strong>Option B —</strong> </p>
+<button onclick="chooseA()">Go with A</button> &nbsp;
+<button onclick="chooseB()">Go with B</button>
+<p id="result-msg"></p>
+<div id="next-area"></div>
+<hr>
+<details>
+<summary>how does it work</summary>
+<p>just pick which food u think has more calories, after u answer itll show the actual numbers. pretty straightforward</p>
+</details><br>
+<h3>What youve answered so far</h3>
+<ol id="history-list">
+<li>nothing yet</li>
+</ol>
+
+<script>
+const pairs = [
+{ a: {name:"3 Oreos", cal:160}, b:{name:"1 glazed donut from krispy kreme", cal:190}},
+{a:{name:"1 snickers bar",cal:250}, b:{name:"1 banana muffin",cal:270} },
+{a:{name:"medium fries from mcdonadls",cal:320},b:{name:"chicken caesar wrap",cal:350}},
+{ a:{name:"1 cup of granola",cal:450}, b:{name:"1 slice of pepperoni pizza",cal:300}},
+{a:{name:"1 can of coke",cal:140},b:{name:"1 glass of orange juice",  cal:110}},
+{a:{name:"1 avocado",cal:240},  b:{name:"3 strips of bacon",cal:130}},
+{ a:{name:"small bag of lays chips",cal:160},b:{name:"1 choclate chip cookie",cal:150}},
+{a:{name:"1 tablespoon of peanut butter",cal:90},b:{name:"1 tablespoon of nutella",cal:100} },
+{a:{name:"1 starbucks caraml frappuccino",cal:380}, b:{name:"1 slice of cheesecake",cal:400}},
+{a:{name:"10 gummy bears",cal:85},b:{name:"10 grapes",cal:35}},
+{ a:{name:"1 egg mcmuffin",cal:310},b:{name:"bowl of cornflakes with milk",cal:270}},
+{a:{name:"1 kitkat bar",cal:210}, b:{name:"1 plain bagel",cal:245}},
+{a:{name:"1 cup of almonds",cal:530},b:{name:"1 big mac",cal:550} },
+{ a:{name:"1 hotdog in a bun",cal:290},b:{name:"cheese on toast",cal:310}},
+{a:{name:"1 can of red bull",cal:110},b:{name:"1 glass of whole milk",cal:150}} ];
+let score=0;
+let qnum=0;
+let maxQ=10;
+let used=[];
+let current=null;
+let answered=false;
+function loadQuestion(){
+if(qnum >= maxQ){endGame();return;}
+answered=false;
+document.getElementById("result-msg").innerText="";
+    document.getElementById("next-area").innerHTML="";
+
+let available=pairs.map((_,i)=>i).filter(i=>!used.includes(i));
+if(available.length===0){used=[];available=pairs.map((_,i)=>i);}
+
+let pick=available[Math.floor(Math.random()*available.length)];
+    used.push(pick); current=pairs[pick];
+  document.getElementById("qnum").innerText=qnum+1;
+document.getElementById("food-a-name").innerHTML="<strong>Option A —</strong> "+current.a.name;
+ document.getElementById("food-b-name").innerHTML="<strong>Option B —</strong> "+current.b.name;}
+function chooseA(){resolve("a");}
+function chooseB(){resolve("b");}
+function resolve(choice){
+if(answered)return; answered=true;
+    let correct=current.a.cal>current.b.cal?"a":"b";
+ let winner=correct==="a"?current.a:current.b;
+let loser=correct==="a"?current.b:current.a;
+let msg=document.getElementById("result-msg");
+if(choice===correct){
+score++;
+document.getElementById("score").innerText=score;
+ msg.innerText="yep! "+winner.name+" has "+winner.cal+" calories, "+loser.name+" has "+loser.cal+".";}
+else{msg.innerText="nope! "+winner.name+" actually has more — "+winner.cal+" cal vs "+loser.cal+".";}
+    let list=document.getElementById("history-list");
+if(list.children.length===1 && list.children[0].innerText==="nothing yet"){list.innerHTML="";}
+let li=document.createElement("li");
+ li.innerText=current.a.name+" ("+current.a.cal+" cal) vs "+current.b.name+" ("+current.b.cal+" cal) — "+(choice===correct?"got it":"missed it");
+    list.appendChild(li);
+qnum++;
+if(qnum<maxQ){document.getElementById("next-area").innerHTML="<button onclick='loadQuestion()'>next one</button>";}
+else{document.getElementById("next-area").innerHTML="<button onclick='loadQuestion()'>finish</button>";}}
+function endGame(){
+    document.getElementById("food-a-name").innerHTML="";
+ document.getElementById("food-b-name").innerHTML="";
+    document.getElementById("next-area").innerHTML="<button onclick='restartGame()'>play again</button>";
+let m="done! u scored "+score+" out of "+maxQ+". ";
+    if(score===10) m+="perfect score, u really know ur food!";
+else if(score>=7) m+="pretty good, calories dont fool u easily.";
+        else if(score>=4) m+="some sneaky ones in there haha.";
+else m+="calories are tricky, give it another go!";
+document.getElementById("result-msg").innerText=m;}
+function restartGame(){
+    score=0;qnum=0;used=[];
+document.getElementById("score").innerText=0;
+ document.getElementById("result-msg").innerText="";
+document.getElementById("next-area").innerHTML="";
+document.getElementById("history-list").innerHTML="<li>nothing yet</li>";
+loadQuestion();
+}
+loadQuestion();
+</script>
+</body>
+</html>
